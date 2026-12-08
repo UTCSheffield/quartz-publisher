@@ -58,7 +58,12 @@ jobs:
       - name: Add content and site configuration to Quartz
         shell: bash
         run: |
-          rsync --archive --delete --exclude='.git/' content-source/ quartz/content/
+          rsync --archive --delete \
+            --exclude='.git/' \
+            --exclude='/quartz.config.ts' \
+            --exclude='/quartz.layout.ts' \
+            --exclude='/styles/custom.scss' \
+            content-source/ quartz/content/
 
           for file in quartz.config.ts quartz.layout.ts; do
             if [[ -f "content-source/$file" ]]; then
