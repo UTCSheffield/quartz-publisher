@@ -7,7 +7,7 @@ on:
         description: Quartz tag, branch, or commit to build
         required: false
         type: string
-        default: v4
+        default: v5
       node_version:
         description: Node.js version used for the Quartz build
         required: false

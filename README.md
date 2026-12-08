@@ -33,7 +33,7 @@ jobs:
   publish:
     uses: UTCSheffield/quartz-publisher/.github/workflows/publish-quartz.yml@main
     with:
-      quartz_ref: v4
+      quartz_ref: v5
     secrets:
       NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
       NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
@@ -102,7 +102,7 @@ Keep Obsidian Markdown, attachments, and site-specific files in your content rep
 - `quartz.layout.ts` — Custom layout
 - `styles/custom.scss` — Custom styles
 
-Quartz configuration APIs can change between releases. Test an upgrade by setting `quartz_ref` to a new Quartz tag in a test repository before changing production. Pinning a specific tag makes builds reproducible; `v4` is a convenient major-version reference.
+Quartz configuration APIs can change between releases. Test an upgrade by setting `quartz_ref` to a new Quartz tag in a test repository before changing production. Pinning a specific tag makes builds reproducible; `v5` is a convenient major-version reference.
 
 ## Reusable workflow inputs
 
@@ -110,7 +110,7 @@ Quartz configuration APIs can change between releases. Test an upgrade by settin
 
 | Input | Required | Default | Description |
 | --- | --- | --- | --- |
-| `quartz_ref` | No | `v4` | Quartz tag, branch, or commit to build |
+| `quartz_ref` | No | `v5` | Quartz tag, branch, or commit to build |
 | `node_version` | No | `22` | Node.js version for the build |
 
 Requires secrets: `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`
