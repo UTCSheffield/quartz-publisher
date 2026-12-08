@@ -121,7 +121,12 @@ configuration:
   baseUrl: "my-site.netlify.app"  # Update after deploying (e.g., your-domain.com)
 ```
 
-**Why this works:** `extends: default` means Quartz merges your settings with its defaults, so you only need to specify what changes.
+**Why this works:** 
+- Quartz has a large default config (`quartz.config.default.yaml`) with all features enabled
+- `extends: default` tells Quartz to use all those defaults
+- Your file only needs to list what you're **changing**
+- This way you won't accidentally break anything by omitting a required plugin
+- When Quartz updates and adds new plugins, you get them automatically
 
 ### Common customizations
 
