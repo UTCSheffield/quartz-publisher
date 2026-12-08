@@ -133,25 +133,25 @@ Commit and push this file to `main`.
 
 ## Troubleshooting
 
-**❌ Workflow fails with "Unauthorized"**
-- Double-check your `NETLIFY_AUTH_TOKEN` is correct
-- Make sure the secret names match exactly (case-sensitive)
-- Regenerate the token if needed
+**❌ "workflow was not found" error**
+- Make sure you're using `UTCSheffield/quartz-publisher/.github/workflows/publish-quartz.yml@main` exactly
+- The reusable workflow must be in a **public repository** (it is)
+- Wait a few minutes after pushing to your content repository for GitHub to cache the workflow
+- Try running the workflow manually: Go to Actions → Publish site → Run workflow
+
+**❌ "Unauthorized" or deployment fails**
+- Double-check `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` are set as repository secrets
+- The secret names must match exactly (case-sensitive)
+- Make sure the token hasn't expired
+- Try generating a new token and updating the secret
 
 **❌ Site is empty or shows 404s**
 - Verify `NETLIFY_SITE_ID` is correct
-- Check that the Quartz build succeeded (look at earlier workflow steps)
-- Make sure you have `.md` files in your repository's root or subdirectories
+- Check the workflow logs to see if the Quartz build succeeded
+- Make sure you have `.md` files in your repository
 
 **❌ Pages work but styling looks broken**
-- This is usually a baseUrl mismatch in `quartz.config.ts`
-- If your site is at a custom domain, update the `baseUrl` in your Quartz config
-- Rebuild and redeploy
-
-**❌ URLs are broken (e.g., `/Research/Article` returns 404)**
-- This should work automatically on Netlify
-- Try visiting `/Research/Article.html` directly
-- If that works, check your Netlify redirect settings (should be automatic)
+- Check `quartz.config.ts` - update `baseUrl` if using a custom domain
 
 ## Multiple Sites
 
