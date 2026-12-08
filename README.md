@@ -1,2 +1,57 @@
-# quartz-publisher
-Repo for publishing Obisidian Notebooks to a quartz based netlify hosted site.
+# Quartz Publisher
+
+Reusable GitHub Actions for publishing independent Obsidian content repositories as Quartz websites on Netlify. Content and site-specific configuration stay in each content repository; this repository contains publishing infrastructure only and checks out Quartz as an external dependency.
+
+## Publish a content repository
+
+In the content repository, add the following workflow at `.github/workflows/publish.yml`:
+
+```yaml
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    uses: UTCSheffield/quartz-publisher/.github/workflows/publish-quartz.yml@main
+    with:
+      quartz_ref: v4
+    secrets:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+```
+
+Add `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` as Actions secrets in the content repository. The token can be created in Netlify's user settings; the site ID is available in the site's general settings. Each site has its own secrets, so the same reusable workflow can publish multiple independent sites.
+
+The workflow checks out the calling content repository and the requested Quartz release, installs Quartz's locked dependencies, copies the repository contents into Quartz's `content/` directory, builds the site, and deploys the `public/` directory to Netlify production. `.git` is excluded from the copied content. The Netlify CLI is pinned in the reusable workflow.
+
+## Site configuration and Quartz upgrades
+
+Keep Obsidian Markdown, attachments, and site-specific files in the content repository. The workflow also copies these optional configuration files from its root into the Quartz project before building:
+
+- `quartz.config.ts`
+- `quartz.layout.ts`
+- `styles/custom.scss`
+
+Quartz configuration APIs can change between releases. Test an upgrade by setting `quartz_ref` to the new Quartz tag in a test content repository before changing production callers. Pinning a specific Quartz tag in callers makes builds reproducible; `v4` is a convenient major-version reference when automatic minor and patch updates are preferred.
+
+## Optional content generation
+
+The workflow publishes generated files that are present in the content repository. For now, commit generated Quarto or Reveal.js output before publishing. If generation during CI is needed later, add an optional shared build stage and artifact handoff here rather than duplicating Quartz and Netlify deployment jobs in each content repository.
+
+## Reusable workflow inputs
+
+`.github/workflows/publish-quartz.yml` is called with `workflow_call`:
+
+| Input | Required | Default | Description |
+| --- | --- | --- | --- |
+| `quartz_ref` | No | `v4` | Quartz tag, branch, or commit to build. |
+| `node_version` | No | `22` | Node.js version used for the Quartz build. |
+
+It requires the `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` secrets. The workflow only grants `contents: read`; the Netlify credentials are used only for deployment.
