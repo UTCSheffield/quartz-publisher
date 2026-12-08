@@ -1,0 +1,91 @@
+name: Publish Quartz site
+
+on:
+  workflow_call:
+    inputs:
+      quartz_ref:
+        description: Quartz tag, branch, or commit to build
+        required: false
+        type: string
+        default: v4
+      node_version:
+        description: Node.js version used for the Quartz build
+        required: false
+        type: string
+        default: "22"
+    secrets:
+      NETLIFY_AUTH_TOKEN:
+        description: Netlify personal access token
+        required: true
+      NETLIFY_SITE_ID:
+        description: ID of the Netlify site to deploy
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the calling content repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: content-source
+          persist-credentials: false
+
+      - name: Check out Quartz
+        uses: actions/checkout@v4
+        with:
+          repository: jackyzha0/quartz
+          ref: ${{ inputs.quartz_ref }}
+          path: quartz
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+          cache: npm
+          cache-dependency-path: quartz/package-lock.json
+
+      - name: Install Quartz dependencies
+        working-directory: quartz
+        run: npm ci
+
+      - name: Add content and site configuration to Quartz
+        shell: bash
+        run: |
+          rsync --archive --delete \
+            --exclude='.git/' \
+            --exclude='/quartz.config.ts' \
+            --exclude='/quartz.layout.ts' \
+            --exclude='/styles/custom.scss' \
+            content-source/ quartz/content/
+
+          for file in quartz.config.ts quartz.layout.ts; do
+            if [[ -f "content-source/$file" ]]; then
+              cp "content-source/$file" "quartz/$file"
+            fi
+          done
+
+          if [[ -f content-source/styles/custom.scss ]]; then
+            mkdir -p quartz/styles
+            cp content-source/styles/custom.scss quartz/styles/custom.scss
+          fi
+
+      - name: Build Quartz site
+        working-directory: quartz
+        run: npx quartz build
+
+      - name: Install Netlify CLI
+        run: npm install --global netlify-cli@27.23.1
+
+      - name: Deploy production site to Netlify
+        working-directory: quartz
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: netlify deploy --prod --dir=public --site="$NETLIFY_SITE_ID"
