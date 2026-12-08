@@ -60,17 +60,28 @@ jobs:
         run: |
           rsync --archive --delete \
             --exclude='.git/' \
+            --exclude='/quartz.config.yaml' \
             --exclude='/quartz.config.ts' \
+            --exclude='/quartz.layout.yaml' \
             --exclude='/quartz.layout.ts' \
             --exclude='/styles/custom.scss' \
             content-source/ quartz/content/
 
+          # Copy YAML config (v5+)
+          for file in quartz.config.yaml quartz.layout.yaml; do
+            if [[ -f "content-source/$file" ]]; then
+              cp "content-source/$file" "quartz/$file"
+            fi
+          done
+
+          # Copy TypeScript config (v4 compatibility)
           for file in quartz.config.ts quartz.layout.ts; do
             if [[ -f "content-source/$file" ]]; then
               cp "content-source/$file" "quartz/$file"
             fi
           done
 
+          # Copy custom styles
           if [[ -f content-source/styles/custom.scss ]]; then
             mkdir -p quartz/styles
             cp content-source/styles/custom.scss quartz/styles/custom.scss

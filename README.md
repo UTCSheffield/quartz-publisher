@@ -96,13 +96,91 @@ In your content repository:
 
 ## Site configuration and Quartz upgrades
 
-Keep Obsidian Markdown, attachments, and site-specific files in your content repository. The workflow copies these optional configuration files before building:
+Quartz is highly customizable. Keep your Obsidian Markdown and attachments in your content repository. The workflow optionally copies these configuration files from your repository root into Quartz before building:
 
-- `quartz.config.ts` — Quartz configuration
-- `quartz.layout.ts` — Custom layout
-- `styles/custom.scss` — Custom styles
+- `quartz.config.yaml` — General site settings (title, theme, analytics, plugins)
+- `quartz.layout.yaml` — Page layout and UI components (sidebar, footer, search, etc.)
+- `styles/custom.scss` — Custom CSS styles
+
+### How it works
+
+1. The workflow checks if these files exist in your content repository
+2. If they do, it copies them into the Quartz project before building
+3. If they don't, Quartz uses its own defaults
+4. This lets you customize Quartz without forking it
+
+### Minimal recommended config
+
+Create `quartz.config.yaml` in your content repository with just the settings you want to change:
+
+```yaml
+extends: default  # Inherit all Quartz defaults, only override below
+
+configuration:
+  pageTitle: "My Obsidian Notes"  # Change this to your site title
+  baseUrl: "my-site.netlify.app"  # Update after deploying (e.g., your-domain.com)
+```
+
+**Why this works:** `extends: default` means Quartz merges your settings with its defaults, so you only need to specify what changes.
+
+### Common customizations
+
+**Add a custom domain:**
+```yaml
+configuration:
+  baseUrl: "my-domain.com"  # No https:// or trailing slash
+```
+
+**Disable analytics:**
+```yaml
+configuration:
+  analytics: null
+```
+
+**Change theme colors:**
+```yaml
+configuration:
+  theme:
+    colors:
+      lightMode:
+        secondary: "#FF0000"  # Change link color to red
+```
+
+**Ignore more folders from Obsidian:**
+```yaml
+configuration:
+  ignorePatterns:
+    - "private"
+    - "templates"
+    - ".obsidian"
+    - ".trash"
+```
+
+**Disable a default plugin:**
+```yaml
+plugins:
+  - source: "@quartz-community/plugins/analytics"
+    enabled: false
+```
+
+For full configuration options, see [Quartz Configuration Docs](https://quartz.jzhao.xyz/configuration).
+
+### Advanced: Custom layout and styles
+
+If you need to modify the page layout or add custom CSS:
+
+1. Copy the default `quartz.layout.yaml` from [Quartz repo](https://github.com/jackyzha0/quartz/raw/v5/quartz.layout.yaml)
+2. Add it to your content repository root
+3. Modify the components as needed
+4. The workflow will use your version automatically
+
+Similarly for custom styles, create `styles/custom.scss` with your CSS.
+
+### Quartz upgrades
 
 Quartz configuration APIs can change between releases. Test an upgrade by setting `quartz_ref` to a new Quartz tag in a test repository before changing production. Pinning a specific tag makes builds reproducible; `v5` is a convenient major-version reference.
+
+Your local `quartz.config.yaml` only needs to specify your changes — Quartz always merges with its defaults, so you automatically get new features and fixes from upgrades.
 
 ## Reusable workflow inputs
 
