@@ -14,33 +14,6 @@ Deploy pre-built site to Netlify
 
 ## Publish a content repository
 
-### Quick start
-
-In your Obsidian/content repository, create `.github/workflows/publish.yml`:
-
-```yaml
-name: Publish site
-
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  publish:
-    uses: UTCSheffield/quartz-publisher/.github/workflows/publish-quartz.yml@main
-    with:
-      quartz_ref: v5
-    secrets:
-      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-```
-
-Then follow the **Netlify Setup** section below.
-
 ## Netlify Setup
 
 ### Why this approach?
@@ -58,7 +31,7 @@ This workflow deploys **pre-built static output to Netlify** — Netlify doesn't
 2. Click **"Let's create your new project"**
 3. Scroll to **"Bringing your own code?"**
 4. Click **"Upload your project files"**
-5. Upload the `public/` folder from a local test build (or skip for now)
+5. Upload the `public/` folder from a local test build (or any single file for now)
 
 The site gets a temporary domain like `random-name-12345.netlify.app` — you can change this later.
 
@@ -87,12 +60,38 @@ In your content repository:
 3. Add `NETLIFY_AUTH_TOKEN` with your token
 4. Add `NETLIFY_SITE_ID` with your site ID
 
+### Step 4: The Workflow
+
+In your Obsidian/content repository, create `.github/workflows/publish.yml`:
+
+```yaml
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    uses: UTCSheffield/quartz-publisher/.github/workflows/publish-quartz.yml@main
+    with:
+      quartz_ref: v5
+    secrets:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+```
+
+1. Commit / push the workflow file to `main`
+
 ### Step 4: Test the Workflow
 
-1. Push the workflow file to `main`
-2. Go to **Actions** tab → **Publish site**
-3. Click **Run workflow** (or wait for automatic trigger on next push)
-4. Check the logs and visit your Netlify site
+1. Go to **Actions** tab → **Publish site**
+2. Click **Run workflow** (or wait for automatic trigger on next push)
+3. Check the logs and visit your Netlify site
 
 ## Site configuration and Quartz upgrades
 
@@ -117,8 +116,7 @@ Create `quartz.config.yaml` in your content repository with just the settings yo
 extends: default  # Inherit all Quartz defaults, only override below
 
 configuration:
-  pageTitle: "My Obsidian Notes"  # Change this to your site title
-  baseUrl: "my-site.netlify.app"  # Update after deploying (e.g., your-domain.com)
+  pageTitle: "My Obsidian Site"  # Change this to your site title
 ```
 
 **Why this works:** 
