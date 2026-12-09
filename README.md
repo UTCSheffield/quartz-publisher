@@ -91,7 +91,7 @@ jobs:
 
 1. Go to **Actions** tab → **Publish site**
 2. Click **Run workflow** (or wait for automatic trigger on next push)
-3. Check the logs and visit your Netlify site
+3. Check the logs and visit your Netlify site (be aware that if you don't have an index.md in your root directory it might look broken
 
 ## Site configuration and Quartz upgrades
 
@@ -117,6 +117,11 @@ extends: default  # Inherit all Quartz defaults, only override below
 
 configuration:
   pageTitle: "My Obsidian Site"  # Change this to your site title
+
+plugins:
+  - source: github:jace/quartz5-plugin-readme-as-index # Makes your README the index if you don't have an index.md
+    enabled: true
+    order: 1
 ```
 
 **Why this works:** 
@@ -127,6 +132,8 @@ configuration:
 - When Quartz updates and adds new plugins, you get them automatically
 
 ### Common customizations
+
+
 
 **Add a custom domain:**
 ```yaml
