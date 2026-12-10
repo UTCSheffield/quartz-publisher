@@ -1,0 +1,54 @@
+name: Publish Quartz site to GitHub Pages
+
+on:
+  workflow_call:
+    inputs:
+      quartz_ref:
+        description: Quartz tag, branch, or commit to build
+        required: false
+        type: string
+        default: v5
+      node_version:
+        description: Node.js version used for the Quartz build
+        required: false
+        type: string
+        default: "22"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-quartz.yml
+    with:
+      quartz_ref: ${{ inputs.quartz_ref }}
+      node_version: ${{ inputs.node_version }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download built site
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact_name }}
+          path: public
+
+      - name: Upload artifact for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
