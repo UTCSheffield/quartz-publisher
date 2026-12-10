@@ -1,6 +1,6 @@
 # Quartz Publisher
 
-Reusable GitHub Actions for publishing independent Obsidian content repositories as Quartz websites on Netlify. Content and site-specific configuration stay in each content repository; this repository contains publishing infrastructure only and checks out Quartz as an external dependency.
+Reusable GitHub Actions for publishing independent Obsidian content repositories as Quartz websites on Netlify (or [other](DEPLOYMENT_PROVIDERS.md)). Content and site-specific configuration stay in each content repository; this repository contains publishing infrastructure only and checks out Quartz as an external dependency.
 
 ## How it works
 

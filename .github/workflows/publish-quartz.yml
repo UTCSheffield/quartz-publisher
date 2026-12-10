@@ -16,10 +16,43 @@ on:
     secrets:
       NETLIFY_AUTH_TOKEN:
         description: Netlify personal access token
-        required: true
+        required: false
       NETLIFY_SITE_ID:
         description: ID of the Netlify site to deploy
-        required: true
+        required: false
+      VERCEL_TOKEN:
+        description: Vercel access token
+        required: false
+      VERCEL_ORG_ID:
+        description: Vercel organization ID
+        required: false
+      VERCEL_PROJECT_ID:
+        description: Vercel project ID
+        required: false
+      CLOUDFLARE_API_TOKEN:
+        description: Cloudflare API token
+        required: false
+      CLOUDFLARE_ACCOUNT_ID:
+        description: Cloudflare account ID
+        required: false
+      CLOUDFLARE_PROJECT_NAME:
+        description: Cloudflare Pages project name
+        required: false
+      GITHUB_PAGES_ENABLED:
+        description: Enable deployment to GitHub Pages (set to any non-empty value to enable)
+        required: false
+      SSH_DEPLOY_HOST:
+        description: SSH host for deployment
+        required: false
+      SSH_DEPLOY_USER:
+        description: SSH user for deployment
+        required: false
+      SSH_DEPLOY_PATH:
+        description: SSH remote path for deployment
+        required: false
+      SSH_PRIVATE_KEY:
+        description: SSH private key for deployment
+        required: false
 
 permissions:
   contents: read
@@ -91,12 +124,58 @@ jobs:
         working-directory: quartz
         run: npx quartz build
 
-      - name: Install Netlify CLI
-        run: npm install --global netlify-cli@27.23.1
+      - name: Upload artifact for GitHub Pages
+        if: secrets.GITHUB_PAGES_ENABLED != ''
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: quartz/public
 
-      - name: Deploy production site to Netlify
+      - name: Deploy to Netlify
+        if: secrets.NETLIFY_AUTH_TOKEN != ''
         working-directory: quartz
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        run: netlify deploy --prod --dir=public --site="$NETLIFY_SITE_ID"
+        run: |
+          npm install --global netlify-cli@27.23.1
+          netlify deploy --prod --dir=public --site="$NETLIFY_SITE_ID"
+
+      - name: Deploy to Vercel
+        if: secrets.VERCEL_TOKEN != ''
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          working-directory: quartz/public
+
+      - name: Deploy to Cloudflare Pages
+        if: secrets.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        working-directory: quartz
+        run: |
+          npm install --global wrangler
+          wrangler pages deploy public --project-name "${{ secrets.CLOUDFLARE_PROJECT_NAME }}"
+
+      - name: Deploy to GitHub Pages
+        if: secrets.GITHUB_PAGES_ENABLED != ''
+        uses: actions/deploy-pages@v4
+        with:
+          artifact-name: quartz-site
+
+      - name: Deploy via SSH
+        if: secrets.SSH_PRIVATE_KEY != ''
+        working-directory: quartz
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_DEPLOY_HOST: ${{ secrets.SSH_DEPLOY_HOST }}
+          SSH_DEPLOY_USER: ${{ secrets.SSH_DEPLOY_USER }}
+          SSH_DEPLOY_PATH: ${{ secrets.SSH_DEPLOY_PATH }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$SSH_DEPLOY_HOST" >> ~/.ssh/known_hosts
+          rsync -avz --delete -e "ssh -i ~/.ssh/deploy_key" public/ "$SSH_DEPLOY_USER@$SSH_DEPLOY_HOST:$SSH_DEPLOY_PATH/"
