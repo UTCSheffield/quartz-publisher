@@ -196,6 +196,8 @@ Your local `quartz.config.yaml` only needs to specify your changes — Quartz al
 
 Requires secrets: `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`
 
+For GitHub Pages, use the separate `publish-github-pages.yml` workflow and grant the caller `pages: write` and `id-token: write`; see [GitHub Pages setup](DEPLOYMENT_PROVIDERS.md#github-pages).
+
 ## Optional content generation
 
 The workflow publishes generated files committed to the content repository. For now, commit generated Quarto or Reveal.js output before publishing. If generation during CI is needed later, add an optional shared build stage here rather than duplicating jobs across content repositories.

@@ -134,17 +134,9 @@ Deploy your site directly to GitHub Pages using GitHub's native infrastructure.
 3. Under **Build and deployment**:
    - Source: Select **"GitHub Actions"**
 
-### Step 2: Add the Placeholder Secret
+### Step 2: The Workflow
 
-This step tells the workflow to deploy to GitHub Pages:
-
-1. Go to **Settings** → **Secrets and variables** → **Actions**
-2. Click **New repository secret**
-3. Add `GITHUB_PAGES_ENABLED` with any value (e.g., `true`)
-
-The actual deployment uses GitHub's built-in `GITHUB_TOKEN`, so no credentials are needed.
-
-### Step 3: The Workflow
+The GitHub Pages workflow uses GitHub's built-in `GITHUB_TOKEN`; no placeholder secret is needed.
 
 ```yaml
 name: Publish site
@@ -161,16 +153,16 @@ permissions:
 
 jobs:
   publish:
-    uses: UTCSheffield/quartz-publisher/.github/workflows/publish-quartz.yml@main
+    uses: UTCSheffield/quartz-publisher/.github/workflows/publish-github-pages.yml@main
     with:
       quartz_ref: v5
-    secrets:
-      GITHUB_PAGES_ENABLED: ${{ secrets.GITHUB_PAGES_ENABLED }}
 ```
 
-**Important:** Add the extra permissions (`pages: write`, `id-token: write`) to allow GitHub Actions to deploy.
+**Important:** The calling workflow must grant `pages: write` and `id-token: write`. The reusable workflow deploys to the `github-pages` environment, so any protection rules for that environment apply.
 
-### Step 4: Configure Your Domain (Optional)
+If you previously passed `GITHUB_PAGES_ENABLED` to `publish-quartz.yml`, remove it and switch to the workflow above. The old workflow reports an error if that secret is still passed.
+
+### Step 3: Configure Your Domain (Optional)
 
 After the first successful deployment:
 
@@ -271,7 +263,7 @@ If this works, the GitHub Actions deployment should work too.
 
 ## Using Multiple Providers
 
-You can deploy to multiple providers simultaneously. Just add all the secrets for each provider you want to use:
+You can deploy to multiple non-GitHub providers simultaneously. Add the secrets for each provider you want to use:
 
 ```yaml
 secrets:
@@ -280,10 +272,9 @@ secrets:
   VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-  GITHUB_PAGES_ENABLED: ${{ secrets.GITHUB_PAGES_ENABLED }}
 ```
 
-The workflow will deploy to all providers with secrets configured and skip those without.
+The workflow will deploy to all non-GitHub providers with secrets configured and skip those without. To deploy to GitHub Pages as well, add a separate job calling `publish-github-pages.yml` with the permissions shown above. The two jobs build independently.
 
 ---
 
