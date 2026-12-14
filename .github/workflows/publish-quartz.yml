@@ -44,6 +44,14 @@ jobs:
           path: quartz
           persist-credentials: false
 
+      - name: Check out publisher scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: publisher
+          persist-credentials: false
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -56,10 +64,15 @@ jobs:
         run: npm ci
 
       - name: Add content and site configuration to Quartz
+        id: content
         shell: bash
         run: |
+          enabled=$(node publisher/scripts/presentations.mjs prepare content-source "$RUNNER_TEMP/presentation-excludes")
+          echo "presentations=$enabled" >> "$GITHUB_OUTPUT"
+
           rsync --archive --delete \
             --exclude='.git/' \
+            --exclude-from="$RUNNER_TEMP/presentation-excludes" \
             --exclude='/quartz.config.yaml' \
             --exclude='/quartz.config.ts' \
             --exclude='/quartz.layout.yaml' \
@@ -90,6 +103,10 @@ jobs:
       - name: Build Quartz site
         working-directory: quartz
         run: npx quartz build
+
+      - name: Publish exported presentations
+        if: ${{ steps.content.outputs.presentations == 'true' }}
+        run: node publisher/scripts/presentations.mjs publish content-source quartz/public
 
       - name: Install Netlify CLI
         run: npm install --global netlify-cli@27.23.1

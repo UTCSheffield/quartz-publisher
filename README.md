@@ -203,9 +203,20 @@ Your local `quartz.config.yaml` only needs to specify your changes — Quartz al
 
 Requires secrets: `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`
 
-## Optional content generation
+## Slides Extended presentations
 
-The workflow publishes generated files committed to the content repository. For now, commit generated Quarto or Reveal.js output before publishing. If generation during CI is needed later, add an optional shared build stage here rather than duplicating jobs across content repositories.
+The workflow can publish HTML exported by the [Slides Extended](https://github.com/ebullient/obsidian-slides-extended) Obsidian plugin. It does not generate presentations from Markdown.
+
+1. In Slides Extended settings, set **Export directory** and **Assets directory** to separate folders inside the vault, for example `.slides-export` and `.slides-assets`. Hidden folders may need to be created outside Obsidian and typed into the settings.
+2. Export each presentation using **Slides Extended: Export active presentation as HTML**. Commit the complete export directories, custom assets, and `.obsidian/plugins/slides-extended/data.json` to the content repository. Check `.gitignore` if any of these are excluded.
+
+The publisher reads `exportDirectory` and `assetsDirectory` from the committed plugin settings and automatically enables presentations when the configured export folder exists inside the content repository. Otherwise, the normal Quartz build is unchanged. No workflow input is required.
+
+The publisher excludes both folders from Quartz's content, copies each exported folder containing `index.html` to `/presentations/<folder-name>/`, and generates a simple list at `/presentations/`. It copies the complete custom assets folder into each deck, including fonts the plugin export may have missed. Because Netlify ignores dot-prefixed directories, a hidden assets directory such as `.slides-assets` is copied as `_slides-assets` and its references in exported HTML and custom CSS/scripts are adjusted.
+
+Both configured folders must exist inside the content repository and must not overlap. The build fails if no presentations are found or Quartz has already generated a `/presentations/` page or directory. Symbolic links in the export and assets folders are not supported. Re-export and commit a deck after changing it; the build does not refresh its HTML. Verify custom styles, fonts, images, links, and diagrams on the deployed site. Everything copied into a presentation, including speaker notes and custom assets, is publicly accessible.
+
+Other generated content, such as Quarto output, must also be committed before publishing.
 
 ## Troubleshooting
 
