@@ -100,6 +100,10 @@ jobs:
             cp content-source/styles/custom.scss quartz/styles/custom.scss
           fi
 
+      - name: Keep presentations out of the Quartz SPA router
+        if: ${{ steps.content.outputs.presentations == 'true' }}
+        run: node publisher/scripts/presentations.mjs patch-router quartz
+
       - name: Build Quartz site
         working-directory: quartz
         run: npx quartz build

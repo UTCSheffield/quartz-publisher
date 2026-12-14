@@ -133,7 +133,21 @@ ${items}
   console.log(`Published ${decks.length} presentations to /presentations/`)
 }
 
+// Quartz's SPA router would swap an exported deck into a Quartz page without running its scripts.
+function patchRouter(quartzArgument) {
+  if (!quartzArgument) throw new Error("Missing Quartz directory")
+  const file = path.join(quartzArgument, "quartz/components/scripts/spa.inline.ts")
+  const original = readFileSync(file, "utf8")
+  const needle = "if (window.location.origin === url.origin) {"
+  if (!original.includes(needle)) throw new Error("Could not find the Quartz router link check to patch")
+  writeFileSync(file, original.replace(needle, `if (window.location.origin === url.origin && !url.pathname.startsWith("/presentations/")) {`))
+}
+
 try {
+  if (command === "patch-router") {
+    patchRouter(contentArgument)
+    process.exit()
+  }
   const settings = loadSettings(contentArgument)
   if (command === "prepare") {
     if (!outputArgument) throw new Error("Missing rsync exclude file path")
