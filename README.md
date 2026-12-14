@@ -214,6 +214,8 @@ The publisher reads `exportDirectory` and `assetsDirectory` from the committed p
 
 The publisher excludes both folders from Quartz's content, copies each exported folder containing `index.html` to `/presentations/<folder-name>/`, and generates a simple list at `/presentations/`. It copies the complete custom assets folder into each deck, including fonts the plugin export may have missed. Because Netlify ignores dot-prefixed directories, a hidden assets directory such as `.slides-assets` is copied as `_slides-assets` and its references in exported HTML and custom CSS/scripts are adjusted.
 
+When presentations are enabled, the workflow also patches Quartz's client-side router so links to `/presentations/` do a full page load; otherwise navigating from a Quartz page to a deck shows a blank screen until reload.
+
 Both configured folders must exist inside the content repository and must not overlap. The build fails if no presentations are found or Quartz has already generated a `/presentations/` page or directory. Symbolic links in the export and assets folders are not supported. Re-export and commit a deck after changing it; the build does not refresh its HTML. Verify custom styles, fonts, images, links, and diagrams on the deployed site. Everything copied into a presentation, including speaker notes and custom assets, is publicly accessible.
 
 Other generated content, such as Quarto output, must also be committed before publishing.
